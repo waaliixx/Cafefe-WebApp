@@ -109,8 +109,8 @@ export class CafeApp extends CafeElement {
         return html`
             <cafe-encabezado></cafe-encabezado>
 
-            <div class="instalacion-superior" id="barra-instalacion" hidden>
-                <button id="instalar" type="button" hidden>
+            <div class="instalacion-superior" id="barra-instalacion">
+                <button id="instalar" type="button">
                     Instalar aplicación
                 </button>
                 <p id="ayuda-instalacion" hidden role="status"></p>
@@ -156,7 +156,7 @@ export class CafeApp extends CafeElement {
             this.$('#conexion').textContent = navigator.onLine
                 ? 'Con conexión a la red'
                 : 'Sin conexión · puede consultar el menú guardado '
-                    + 'y preparar su pedido';
+                + 'y preparar su pedido';
         };
 
         this.antesDeInstalar = evento => {
@@ -179,10 +179,9 @@ export class CafeApp extends CafeElement {
             || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         const instalada = window.matchMedia('(display-mode: standalone)').matches
             || navigator.standalone === true;
-        if (this.esIOS && !instalada) {
-            this.$('#instalar').hidden = false;
-            this.$('#barra-instalacion').hidden = false;
-        }
+
+        this.$('#instalar').hidden = instalada;
+        this.$('#barra-instalacion').hidden = instalada;
 
         window.addEventListener(
             'online',
@@ -207,29 +206,53 @@ export class CafeApp extends CafeElement {
         this.actualizarConexion();
 
         this.$('#instalar').onclick = async () => {
+
             const boton = this.$('#instalar');
             const ayuda = this.$('#ayuda-instalacion');
+
             if (this.esIOS && !this.instalacion) {
-                ayuda.textContent = 'En Safari: tocá Compartir y elegí “Agregar a pantalla de inicio”.';
+                ayuda.textContent =
+                    'En Safari: tocá Compartir y elegí Agregar a pantalla de inicio.';
+
                 ayuda.hidden = false;
                 return;
             }
 
             const evento = this.instalacion;
-            if (!evento) return;
+
+            if (!evento) {
+                ayuda.textContent =
+                    'Podés instalar Cafefe desde el menú de tu navegador.';
+
+                ayuda.hidden = false;
+                return;
+            }
+
             boton.disabled = true;
             this.instalacion = null;
+
             try {
                 await evento.prompt();
+
                 const resultado = await evento.userChoice;
-                boton.hidden = true;
-                if (resultado.outcome !== 'accepted') {
-                    ayuda.textContent = 'También podés instalar Cafefe desde el menú de tu navegador.';
+
+                if (resultado.outcome === 'accepted') {
+                    ayuda.hidden = true;
+                } else {
+                    boton.hidden = false;
+
+                    ayuda.textContent =
+                        'También podés instalar Cafefe desde el menú del navegador.';
+
                     ayuda.hidden = false;
                 }
+
             } catch {
-                ayuda.textContent = 'Abrí el menú del navegador y seleccioná “Instalar aplicación”.';
+                ayuda.textContent =
+                    'Abrí el menú del navegador y seleccioná Instalar aplicación.';
+
                 ayuda.hidden = false;
+
             } finally {
                 boton.disabled = false;
             }
