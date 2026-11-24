@@ -11,6 +11,7 @@ import { html } from './html.js';
  */
 export class CafeElement extends HTMLElement {
     static estilos = '';
+    static hojasEstilos = [];
 
     #estado = {};
     #bajas = [];
@@ -58,10 +59,20 @@ export class CafeElement extends HTMLElement {
     }
 
     renderizar() {
-        const estilos = this.constructor.estilos;
-        this.shadowRoot.innerHTML = `<style>${estilos}</style>${this.plantilla()}`;
-        this.despuesDeRenderizar();
-    }
+    const estilos = this.constructor.estilos;
+
+    const hojas = this.constructor.hojasEstilos
+        .map(ruta => `<link rel="stylesheet" href="${ruta}">`)
+        .join('');
+
+    this.shadowRoot.innerHTML = `
+        ${hojas}
+        <style>${estilos}</style>
+        ${this.plantilla()}
+    `;
+
+    this.despuesDeRenderizar();
+}
 
     emitir(nombre, detalle) {
         this.dispatchEvent(new CustomEvent(nombre, { detail: detalle, bubbles: true, composed: true }));

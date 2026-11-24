@@ -1,10 +1,15 @@
-import { estilosOperativos } from '../../resources/estilos/estilos.js';
 import { Vista, deshabilitado } from '../base/Vista.js';
 import { html } from '../base/html.js';
 import { dinero } from '../control/reglas.js';
 
 export class ListaOrdenes extends Vista {
-    static estilos = Vista.estilos + estilosOperativos;
+    static hojasEstilos = [
+        ...Vista.hojasEstilos,
+        new URL(
+            '../../resources/estilos/estilos-operativos.css',
+            import.meta.url
+        ).href
+    ];
     plantilla() {
         const { ordenes = [], titulo = 'Órdenes pendientes', ocupado, seleccionado = null } = this.estado;
         return html`

@@ -1,12 +1,13 @@
 import { CafeElement } from './CafeElement.js';
 import { html, crudo } from './html.js';
-import { estilos } from '../../resources/estilos/estilos.js';
 
 export const deshabilitado = condicion =>
     crudo(condicion ? 'disabled' : '');
 
 export class Vista extends CafeElement {
-    static estilos = estilos;
+    static hojasEstilos = [
+        new URL('../../resources/estilos/estilos.css', import.meta.url).href
+    ];
 
     ocupado = false;
     error = '';

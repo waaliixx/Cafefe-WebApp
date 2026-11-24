@@ -1,10 +1,15 @@
-import { estilosOperativos } from '../../resources/estilos/estilos.js';
 import { Vista, deshabilitado } from '../base/Vista.js';
 import { html } from '../base/html.js';
 import { dinero } from '../control/reglas.js';
 
 export class DetalleOrden extends Vista {
-    static estilos = Vista.estilos + estilosOperativos;
+    static hojasEstilos = [
+        ...Vista.hojasEstilos,
+        new URL(
+            '../../resources/estilos/estilos-operativos.css',
+            import.meta.url
+        ).href
+    ];
     plantilla() {
         const { orden, cocina = false, ocupado = false } = this.estado;
         if (!orden) return html`<section class="panel detalle-vacio"><h2>Detalle del pedido</h2><p class="muted">Seleccioná una orden para ver sus productos y observaciones.</p></section>`;

@@ -1,4 +1,4 @@
-const VERSION = 'cafefe-ui-v13';
+const VERSION = 'cafefe-ui-v14';
 
 const ARCHIVOS = [
     'index.html',
@@ -7,7 +7,8 @@ const ARCHIVOS = [
     'resources/imagenes/icono-192.png',
     'resources/imagenes/icono-512.png',
     'resources/estilos/tokens.css',
-    'resources/estilos/estilos.js',
+    'resources/estilos/estilos.css',
+    'resources/estilos/estilos-operativos.css',
     'resources/imagenes/logo-cafefe.jpg',
     'js/app.js',
     'js/base/CafeElement.js',

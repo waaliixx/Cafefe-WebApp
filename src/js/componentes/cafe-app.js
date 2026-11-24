@@ -1,6 +1,5 @@
 import { CafeElement } from '../base/CafeElement.js';
 import { html } from '../base/html.js';
-import { estilos } from '../../resources/estilos/estilos.js';
 
 import {
     router as routerGlobal,
@@ -11,7 +10,11 @@ import {
 import './cafe-encabezado.js';
 
 export class CafeApp extends CafeElement {
-    static estilos = estilos + `
+    static hojasEstilos = [
+        new URL('../../resources/estilos/estilos.css', import.meta.url).href
+    ];
+
+    static estilos = `
         :host {
             min-height: 100vh;
             display: flex;
