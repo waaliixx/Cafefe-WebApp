@@ -3,7 +3,7 @@ import { html } from '../base/html.js';
 import './cafe-tarjeta-orden.js';
 
 export class TableroRecepcion extends Vista {
-    static estilos = Vista.estilos + `
+    static estilos = `
         .barra {
             display: flex;
             justify-content: space-between;
@@ -20,10 +20,10 @@ export class TableroRecepcion extends Vista {
     plantilla() {
         const { ordenes = [], ocupado, cargado } = this.estado;
         return html`
-            <section aria-label="Órdenes pendientes de pago" aria-busy="${Boolean(ocupado)}">
+            <section aria-label="Órdenes en preparación" aria-busy="${Boolean(ocupado)}">
                 <div class="barra">
                     <p role="status">
-                        ${cargado ? html`<strong>${ordenes.length}</strong> pedidos pendientes de pago` : 'Consulta las órdenes pendientes.'}
+                        ${cargado ? html`<strong>${ordenes.length}</strong> pedidos por preparar o despachar` : 'Consulta las órdenes de preparación.'}
                     </p>
                     <button id="actualizar" type="button" ${deshabilitado(ocupado)}>
                         Actualizar órdenes
@@ -36,7 +36,7 @@ export class TableroRecepcion extends Vista {
                 </div>
                 ${cargado && !ocupado && !ordenes.length ? html`
                     <div class="panel vacio" role="status">
-                        <h2>No hay órdenes pendientes</h2>
+                        <h2>No hay órdenes por preparar o despachar</h2>
                         <p>Actualiza el listado para consultar nuevos pedidos.</p>
                     </div>
                 ` : ''}

@@ -120,3 +120,16 @@
         width: 100%;
     }
 }
+/* Controles de preparación de las tarjetas de recepción. */
+.estado[data-estado="PREPARANDO"] { background: #fce0c4; color: #813b12; }
+.estado[data-estado="LISTO"] { background: #d9f2df; color: #175b32; }
+.estado[data-estado="DESPACHADA"] { background: #dce9f9; color: #234b78; }
+.producto .estado { display: table; margin-top: .35rem; }
+.accion-linea { margin-left: auto; font-size: .85rem; }
+.acciones-preparacion { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.acciones-preparacion button { flex: 1 1 150px; }
+progress { width: 100%; height: .65rem; accent-color: #37774d; }
+@media (max-width: 480px) {
+    .accion-linea { flex-basis: 100%; margin-left: 0; }
+    li:has(.accion-linea) { flex-wrap: wrap; }
+}

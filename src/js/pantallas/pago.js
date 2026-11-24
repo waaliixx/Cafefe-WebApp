@@ -94,6 +94,10 @@ export class Pago extends Vista {
             if (!asignacion) throw new Error('Debe ingresar como cajero.');
 
             const id = this.seleccion.idOrden;
+            // Abrir durante el evento del usuario para evitar el bloqueo de ventanas.
+            const pestana = window.open('about:blank', '_blank');
+            if (pestana) pestana.opener = null;
+
             try {
                 this.resultado = await api.post(
                     `/orden/${encodeURIComponent(id)}/cobro`,
@@ -105,10 +109,20 @@ export class Pago extends Vista {
                     }
                 );
             } catch (error) {
+                pestana?.close();
                 if (error.status === 0) {
                     throw new Error('No recibimos confirmación. Actualice las órdenes antes de volver a cobrar.');
                 }
                 throw error;
+            }
+
+            // El cobro ya fue confirmado; conservar el enlace manual como respaldo.
+            if (pestana && !pestana.closed) {
+                try {
+                    pestana.location.replace(ticketUrl(this.resultado.idFactura));
+                } catch {
+                    pestana.close();
+                }
             }
 
             this.ordenes = this.ordenes.filter(orden => orden.idOrden !== id);

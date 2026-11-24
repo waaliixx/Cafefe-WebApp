@@ -158,6 +158,9 @@ describe('Pantallas conectadas al contrato del API', () => {
         sesion.set({ usuario });
 
         get = sinon.stub(api, 'get').callsFake(async ruta => {
+            if (ruta === '/orden/preparacion') {
+                return [{ ...orden, estadoPreparacion: 'PENDIENTE', productos: orden.productos.map(p => ({ ...p, estadoPreparacion: 'PENDIENTE' })) }];
+            }
             if (ruta === '/orden/pendiente') {
                 return [orden];
             }
@@ -278,38 +281,27 @@ describe('Pantallas conectadas al contrato del API', () => {
         expect(pantalla.borrador.items).to.have.length(0);
     });
 
-    it('consulta el detalle de una orden pendiente', async () => {
+    it('muestra los productos recibidos desde preparación', async () => {
         await montar('cafe-pantalla-pendientes');
-        await pantalla.elegir('orden-1');
-
-        expect(
-            get.calledWith('/orden/pendiente/orden-1')
-        ).to.equal(true);
-
+        pantalla.elegir('orden-1');
+        expect(get.calledWith('/orden/preparacion')).to.equal(true);
         expect(pantalla.$('cafe-tablero-recepcion').shadowRoot
-            .querySelector('cafe-tarjeta-orden').shadowRoot.textContent)
-            .to.include('Sin azúcar');
+            .querySelector('cafe-tarjeta-orden').shadowRoot.textContent).to.include('Sin azúcar');
     });
 
-    it('no permite seleccionar una orden ya pagada', async () => {
-        get.withArgs('/orden/pendiente/orden-1').resolves({
-            ...orden,
-            productos: [],
-        });
-
+    it('no selecciona una orden ausente del listado de preparación', async () => {
+        get.withArgs('/orden/preparacion').resolves([]);
         await montar('cafe-pantalla-pendientes');
-        await pantalla.elegir('orden-1');
-
+        pantalla.elegir('orden-1');
         expect(pantalla.seleccion).to.equal(null);
-        expect(pantalla.error).to.include('pendientes');
     });
 
     it('marca visualmente la orden seleccionada en recepción', async () => {
         await montar('cafe-pantalla-pendientes');
-        await pantalla.elegir('orden-1');
-        const lista = pantalla.$('cafe-lista-ordenes');
-        expect(lista.shadowRoot.querySelector('[aria-pressed="true"]')).not.to.equal(null);
-        expect(lista.shadowRoot.textContent).to.include('Luis');
+        pantalla.elegir('orden-1');
+        const tarjeta = pantalla.$('cafe-tablero-recepcion').shadowRoot.querySelector('cafe-tarjeta-orden');
+        expect(tarjeta.shadowRoot.querySelector('[aria-expanded="true"]')).not.to.equal(null);
+        expect(tarjeta.shadowRoot.textContent).to.include('Luis');
     });
 
     it('completa el importe restante en la pantalla de caja', async () => {
