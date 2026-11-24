@@ -4,5 +4,5 @@
  */
 
 export const CONFIG = Object.freeze({
-    API_URL: `http://${location.hostname}:9080/cafefe/resources`,
+    API_URL: '/cafefe/resources',
 });
