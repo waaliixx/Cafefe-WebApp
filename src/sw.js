@@ -1,4 +1,4 @@
-const VERSION = 'cafefe-ui-v14';
+const VERSION = 'cafefe-ui-v15';
 
 const ARCHIVOS = [
     'index.html',

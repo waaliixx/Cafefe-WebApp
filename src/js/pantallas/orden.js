@@ -44,14 +44,31 @@ export class Orden extends Vista {
     productos = [];
     categoria = null;
     busqueda = '';
-    copia = false;
     aviso = '';
     confirmacion = null;
     actualizandoMenu = false;
 
     alConectar() {
+        window.addEventListener('offline', this.sinConexion);
+        window.addEventListener('online', this.conConexion);
+
         this.cargar();
     }
+
+    alDesconectar() {
+        window.removeEventListener('offline', this.sinConexion);
+        window.removeEventListener('online', this.conConexion);
+    }
+
+    sinConexion = () => {
+        this.limpiarMenu();
+        this.error = 'No hay conexión con el servidor.';
+        this.renderizar();
+    };
+
+    conConexion = () => {
+        this.cargar();
+    };
 
     async cargar(silencioso = false) {
         if (this.ocupado) return;
@@ -68,6 +85,12 @@ export class Orden extends Vista {
         } finally {
             this.actualizandoMenu = false;
         }
+    }
+
+    limpiarMenu() {
+        this.categorias = [];
+        this.productos = [];
+        this.categoria = null;
     }
 
     mensajes() {
@@ -96,16 +119,25 @@ export class Orden extends Vista {
     }
 
     async seleccionar(categoria) {
+        if (!categoria || this.ocupado) return;
+
         return this.ejecutar(async () => {
-            const id = encodeURIComponent(categoria.idTipoProducto);
+            try {
+                const id = encodeURIComponent(
+                    categoria.idTipoProducto
+                );
 
-            const respuesta = await consultarMenu(
-                `/tipo_producto/${id}/producto`
-            );
+                const respuesta = await consultarMenu(
+                    `/tipo_producto/${id}/producto`
+                );
 
-            this.categoria = categoria;
-            this.productos = respuesta.datos;
-            this.copia = respuesta.copia;
+                this.categoria = categoria;
+                this.productos = respuesta.datos;
+
+            } catch (error) {
+                this.limpiarMenu();
+                throw error;
+            }
         });
     }
 
@@ -155,16 +187,6 @@ export class Orden extends Vista {
                 ? html`
                     <p role="status" class="aviso">
                         ${this.aviso}
-                    </p>
-                `
-                : ''
-            }
-
-            ${this.copia
-                ? html`
-                    <p class="aviso">
-                        No se pudo conectar con el servidor. 
-                        Estás viendo el último menú consultado; sus precios y disponibilidad pueden haber cambiado.
                     </p>
                 `
                 : ''

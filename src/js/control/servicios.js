@@ -46,25 +46,25 @@ export const router = new Router({
 });
 
 /**
- * El catálogo consultado queda disponible sin conexión.
- * Un error de servidor no se oculta usando datos anteriores.
+ * cambio para no tener que hacer un fetch cada vez que se quiere consultar el menu
  */
 export async function consultarMenu(ruta) {
+    const datos = await api.get(ruta);
+    return { datos };
+}
+
+function limpiarCacheMenu() {
     try {
-        const datos = await api.get(ruta);
-        guardar(`menu.${ruta}`, datos);
-
-        return { datos, copia: false };
-    } catch (error) {
-        const datos = leer(`menu.${ruta}`, null);
-
-        if (error.status !== 0 || !datos) {
-            throw error;
+        for (const clave of Object.keys(localStorage)) {
+            if (clave.startsWith('cafefe.menu.')) {
+                localStorage.removeItem(clave);
+            }
         }
-
-        return { datos, copia: true };
+    } catch {
+        // Almacenamiento no disponible.
     }
 }
+limpiarCacheMenu();
 
 export const ticketUrl = id =>
     `${CONFIG.API_URL}/factura/${encodeURIComponent(id)}/ticket`;

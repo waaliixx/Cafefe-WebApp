@@ -35,12 +35,14 @@ export class ApiClient {
     }
 
     async #peticion(metodo, ruta, cuerpo) {
-        const opciones = { method: metodo, headers: { Accept: 'application/json' } };
-        if (cuerpo !== undefined) {
-            opciones.headers['Content-Type'] = 'application/json';
-            opciones.body = JSON.stringify(cuerpo);
+        const opciones = {
+            method: metodo,
+            headers: { Accept: 'application/json' }
+        };
+        if (metodo === 'GET') {
+            opciones.cache = 'no-store';
         }
-
+        
         let respuesta;
         try {
             respuesta = await this.#fetch(`${this.#base}${ruta}`, opciones);
